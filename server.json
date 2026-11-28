@@ -3,8 +3,13 @@
   "name": "com.superdefaults/clockpp",
   "title": "Clock++ Smart Alarm",
   "description": "Schedule reliable short-term and multi-year phone alarms with interactive MCP Alarm Cards.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://clock.superdefaults.com",
+  "repository": {
+    "url": "https://github.com/ash007osh/clockpp-mcp",
+    "source": "github",
+    "id": "1475071970"
+  },
   "icons": [
     {
       "src": "https://clock.superdefaults.com/icon.png",

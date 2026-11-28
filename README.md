@@ -1,5 +1,7 @@
 # Clock++ Remote MCP Connector (`com.superdefaults/clockpp`)
 
+[![mcptry](https://mcptry.com/badge/com.superdefaults/clockpp)](https://mcptry.com/servers/com.superdefaults/clockpp)
+
 Official Model Context Protocol (MCP) connector, OpenAPI contracts, and AI extension manifests for **Clock++ Smart Alarm** by [SuperDefaults](https://superdefaults.com).
 
 Schedule, list, update, snooze, dismiss, and delete reliable short-term and multi-year recurring phone alarms directly from **Claude**, **ChatGPT**, **Gemini**, **Cursor**, **VS Code**, or any MCP-compatible client — complete with interactive **Chronos Glass MCP Apps Alarm Cards** (`ui://clockpp/alarms`).

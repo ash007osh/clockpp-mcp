@@ -1,0 +1,10 @@
+{
+  "name": "clockpp",
+  "version": "1.0.0",
+  "description": "Schedule short-term and multi-year smart alarms on your Android or iOS phone directly from Gemini via Clock++ Remote MCP.",
+  "mcpServers": {
+    "clockpp": {
+      "httpUrl": "https://clock.superdefaults.com/mcp"
+    }
+  }
+}

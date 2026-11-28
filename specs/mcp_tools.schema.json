@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Clock++ FastMCP Tool Contracts",
+  "tools": [
+    {
+      "name": "create_alarm",
+      "description": "Schedule a long-term smart alarm or reminder (supports dates weeks, months, or years ahead). Encrypts title and description client-side with AES-256-GCM when CLOCKPP_E2EE_KEY is configured.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["title", "trigger_at", "agent_source"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "description": { "type": ["string", "null"] },
+          "trigger_at": { "type": "string", "format": "date-time" },
+          "recurrence_type": {
+            "type": "string",
+            "enum": ["NONE", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"],
+            "default": "NONE"
+          },
+          "recurrence_interval": { "type": "integer", "minimum": 1, "default": 1 },
+          "priority": {
+            "type": "string",
+            "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+            "default": "MEDIUM"
+          },
+          "agent_source": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "list_alarms",
+      "description": "List scheduled alarms with optional filtering by priority, status, agent_source, or UTC datetime window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_source": { "type": ["string", "null"] },
+          "priority": { "type": ["string", "null"], "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL", null] },
+          "status": { "type": ["string", "null"], "enum": ["SCHEDULED", "RINGING", "SNOOZED", "DISMISSED", null] },
+          "from_dt": { "type": ["string", "null"], "format": "date-time" },
+          "to_dt": { "type": ["string", "null"], "format": "date-time" }
+        }
+      }
+    },
+    {
+      "name": "get_alarm",
+      "description": "Fetch a single alarm by UUID.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["alarm_id"],
+        "properties": {
+          "alarm_id": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "update_alarm",
+      "description": "Update an existing alarm's title, description, trigger_at, recurrence, priority, or status.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["alarm_id"],
+        "properties": {
+          "alarm_id": { "type": "string" },
+          "title": { "type": ["string", "null"] },
+          "description": { "type": ["string", "null"] },
+          "trigger_at": { "type": ["string", "null"], "format": "date-time" },
+          "recurrence_type": { "type": ["string", "null"], "enum": ["NONE", "DAILY", "WEEKLY", "MONTHLY", "YEARLY", null] },
+          "recurrence_interval": { "type": ["integer", "null"], "minimum": 1 },
+          "priority": { "type": ["string", "null"], "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL", null] },
+          "status": { "type": ["string", "null"], "enum": ["SCHEDULED", "RINGING", "SNOOZED", "DISMISSED", null] }
+        }
+      }
+    },
+    {
+      "name": "snooze_alarm",
+      "description": "Snooze an active or upcoming alarm by a number of minutes (default 10).",
+      "inputSchema": {
+        "type": "object",
+        "required": ["alarm_id"],
+        "properties": {
+          "alarm_id": { "type": "string" },
+          "minutes": { "type": "integer", "minimum": 1, "maximum": 1440, "default": 10 }
+        }
+      }
+    },
+    {
+      "name": "dismiss_alarm",
+      "description": "Dismiss an alarm. One-shot alarms become DISMISSED; recurring alarms advance trigger_at to the next occurrence.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["alarm_id"],
+        "properties": {
+          "alarm_id": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "delete_alarm",
+      "description": "Permanently delete a scheduled alarm.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["alarm_id"],
+        "properties": {
+          "alarm_id": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "get_current_time",
+      "description": "Get the current UTC date and time from the Clock++ server to accurately schedule relative alarms.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

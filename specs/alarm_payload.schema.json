@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clockpp.co/schemas/alarm_payload.schema.json",
+  "title": "Clock++ Alarm API Contract",
+  "description": "Contract-first JSON schemas for long-term agent-controlled smart alarms and reminders.",
+  "$defs": {
+    "RecurrenceType": {
+      "type": "string",
+      "enum": ["NONE", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"]
+    },
+    "Recurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/RecurrenceType"
+        },
+        "interval": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 1,
+          "description": "Frequency multiplier (e.g., 2 with WEEKLY = every 2 weeks)."
+        }
+      }
+    },
+    "Priority": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    },
+    "AlarmStatus": {
+      "type": "string",
+      "enum": ["SCHEDULED", "RINGING", "SNOOZED", "DISMISSED"]
+    },
+    "E2EEMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "alg": {
+          "type": "string",
+          "const": "AES-256-GCM",
+          "default": "AES-256-GCM"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "default": "default"
+        }
+      }
+    },
+    "AlarmCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "trigger_at", "recurrence", "priority", "agent_source"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "Alarm name or E2EE envelope (e2ee:v1:<key_id>:<b64url>)."
+        },
+        "description": {
+          "type": ["string", "null"],
+          "maxLength": 8192,
+          "description": "Optional notes/context or E2EE envelope."
+        },
+        "trigger_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 UTC datetime string, e.g., 2026-12-31T09:00:00Z."
+        },
+        "recurrence": {
+          "$ref": "#/$defs/Recurrence"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "agent_source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Originating agent or direct user, e.g., gemini, claude, chatgpt, user_direct."
+        },
+        "e2ee": {
+          "$ref": "#/$defs/E2EEMetadata"
+        }
+      }
+    },
+    "AlarmUpdateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "description": {
+          "type": ["string", "null"],
+          "maxLength": 8192
+        },
+        "trigger_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recurrence": {
+          "$ref": "#/$defs/Recurrence"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "status": {
+          "$ref": "#/$defs/AlarmStatus"
+        },
+        "e2ee": {
+          "$ref": "#/$defs/E2EEMetadata"
+        }
+      }
+    },
+    "AlarmSnoozeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "default": 10
+        }
+      }
+    },
+    "AlarmResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "user_id",
+        "title",
+        "trigger_at",
+        "next_trigger_at",
+        "recurrence",
+        "priority",
+        "agent_source",
+        "status",
+        "e2ee",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "user_id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "trigger_at": { "type": "string", "format": "date-time" },
+        "next_trigger_at": { "type": ["string", "null"], "format": "date-time" },
+        "recurrence": { "$ref": "#/$defs/Recurrence" },
+        "priority": { "$ref": "#/$defs/Priority" },
+        "agent_source": { "type": "string" },
+        "status": { "$ref": "#/$defs/AlarmStatus" },
+        "e2ee": { "$ref": "#/$defs/E2EEMetadata" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

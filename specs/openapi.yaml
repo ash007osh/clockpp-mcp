@@ -1,0 +1,360 @@
+openapi: 3.1.0
+info:
+  title: Clock++ Smart Alarm & Agent Control API
+  version: 1.0.0
+  description: >
+    Contract-first REST and WebSocket specification for long-term persistent
+    smart alarms, Google Sign-In OIDC auth, scoped agent OAuth tokens, and
+    client-side AES-256-GCM E2EE alarm synchronization.
+servers:
+  - url: https://clock.superdefaults.com
+    description: Clock++ production API
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+
+  /.well-known/oauth-protected-resource:
+    get:
+      summary: RFC 9728 OAuth Protected Resource Metadata for Remote MCP (/mcp)
+      responses:
+        "200":
+          description: Protected resource metadata
+
+  /.well-known/oauth-protected-resource/mcp/v1:
+    get:
+      summary: RFC 9728 OAuth Protected Resource Metadata for versioned Remote MCP (/mcp/v1)
+      responses:
+        "200":
+          description: Protected resource metadata for /mcp/v1
+
+  /.well-known/oauth-authorization-server:
+    get:
+      summary: RFC 8414 OAuth 2.1 Authorization Server Metadata (CIMD, DCR, PKCE, Revocation)
+      responses:
+        "200":
+          description: Authorization server metadata
+
+  /.well-known/openid-configuration:
+    get:
+      summary: OIDC discovery alias for OAuth 2.1 Authorization Server Metadata
+      responses:
+        "200":
+          description: Authorization server metadata
+
+  /.well-known/openai-apps-challenge:
+    get:
+      summary: Root domain verification challenge for OpenAI ChatGPT Apps Directory
+      responses:
+        "200":
+          description: Plain-text domain verification challenge token
+        "404":
+          description: Challenge token not configured
+
+  /oauth/register:
+    post:
+      summary: RFC 7591 Dynamic Client Registration for AI assistants (Gemini, Claude, ChatGPT)
+      responses:
+        "201":
+          description: Registered OAuth 2.1 client
+
+  /oauth/authorize:
+    get:
+      summary: Consumer Google Sign-In consent screen for OAuth 2.1 + PKCE + RFC 8707
+      responses:
+        "200":
+          description: HTML consent page
+
+  /oauth/authorize/approve:
+    post:
+      summary: Verify Google OIDC ID token and issue single-use PKCE authorization code
+      responses:
+        "200":
+          description: Redirect URI with authorization code
+
+  /oauth/token:
+    post:
+      summary: Exchange authorization_code (PKCE S256 / RFC 8707) or refresh_token for scoped Bearer tokens
+      responses:
+        "200":
+          description: Access and refresh tokens
+
+  /oauth/revoke:
+    post:
+      summary: RFC 7009 OAuth 2.0 Token Revocation for access and refresh tokens
+      responses:
+        "200":
+          description: Token revoked
+
+  /api/v1/time:
+    get:
+      summary: Get current server UTC timestamp and Unix epoch for relative alarm calculations
+      responses:
+        "200":
+          description: Current UTC time
+
+  /openapi-gpt.json:
+    get:
+      summary: OpenAPI 3.1.0 schema tailored for ChatGPT Custom GPT Actions
+      responses:
+        "200":
+          description: OpenAPI schema JSON
+
+  /api/v1/auth/google:
+    post:
+      summary: Exchange a verified Google Sign-In OIDC ID token for a Clock++ session JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_token]
+              properties:
+                id_token:
+                  type: string
+      responses:
+        "200":
+          description: Authenticated session token and user profile
+        "401":
+          description: Invalid or expired Google OIDC token
+
+  /api/v1/auth/dev-session:
+    post:
+      summary: Mint a local development session JWT (disabled unless CLOCKPP_ALLOW_DEV_AUTH=true)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                name:
+                  type: string
+      responses:
+        "200":
+          description: Development session token
+        "403":
+          description: Dev auth disabled
+
+  /api/v1/auth/agent-tokens:
+    post:
+      summary: Mint a scoped OAuth Bearer token for an AI agent (gemini, claude, chatgpt)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agent_source, label]
+              properties:
+                agent_source:
+                  type: string
+                label:
+                  type: string
+                scopes:
+                  type: array
+                  items:
+                    type: string
+                    enum: ["alarms:read", "alarms:write"]
+                expires_in_days:
+                  type: integer
+                  minimum: 1
+                  maximum: 3650
+      responses:
+        "201":
+          description: Newly minted bearer token (secret shown once)
+    get:
+      summary: List active and revoked agent tokens for the authenticated user
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of agent token metadata records
+
+  /api/v1/auth/agent-tokens/{token_id}:
+    delete:
+      summary: Revoke an agent OAuth Bearer token immediately
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: token_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Token revoked
+
+  /api/v1/devices/push-token:
+    post:
+      summary: Register an Android FCM or iOS APNs push token for background alarm wake-up
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Registered push token metadata
+    delete:
+      summary: Unregister a device push token on sign-out
+      security:
+        - BearerAuth: []
+      responses:
+        "204":
+          description: Token unregistered
+
+  /api/v1/devices/push-tokens:
+    get:
+      summary: List registered push-capable mobile devices for the authenticated user
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of registered devices
+
+  /api/v1/alarms:
+    post:
+      summary: Schedule a new long-term alarm or reminder
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./alarm_payload.schema.json#/$defs/AlarmCreateRequest"
+      responses:
+        "201":
+          description: Created alarm
+          content:
+            application/json:
+              schema:
+                $ref: "./alarm_payload.schema.json#/$defs/AlarmResponse"
+        "401":
+          description: Missing or invalid bearer token
+        "403":
+          description: Insufficient token scope (requires alarms:write)
+        "422":
+          description: Validation error
+    get:
+      summary: Query alarms for the authenticated user
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: agent_source
+          schema: { type: string }
+        - in: query
+          name: priority
+          schema: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        - in: query
+          name: status
+          schema: { type: string, enum: [SCHEDULED, RINGING, SNOOZED, DISMISSED] }
+        - in: query
+          name: from_dt
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to_dt
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: List of alarms
+
+  /api/v1/alarms/{alarm_id}:
+    get:
+      summary: Get an alarm by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: alarm_id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Alarm detail }
+        "404": { description: Alarm not found }
+    patch:
+      summary: Update an existing alarm
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: alarm_id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./alarm_payload.schema.json#/$defs/AlarmUpdateRequest"
+      responses:
+        "200": { description: Updated alarm }
+    delete:
+      summary: Delete an alarm
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: alarm_id
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: Alarm deleted }
+
+  /api/v1/alarms/{alarm_id}/snooze:
+    post:
+      summary: Snooze an alarm by N minutes (default 10)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: alarm_id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "./alarm_payload.schema.json#/$defs/AlarmSnoozeRequest"
+      responses:
+        "200": { description: Alarm snoozed }
+
+  /api/v1/alarms/{alarm_id}/dismiss:
+    post:
+      summary: Dismiss an alarm (advances recurring alarms to next occurrence)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: alarm_id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Alarm dismissed or advanced }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT or Clock++ Agent Token

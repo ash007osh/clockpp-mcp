@@ -1,6 +1,6 @@
 # Clock++ Remote MCP Connector (`com.superdefaults/clockpp`)
 
-[![mcptry](https://mcptry.com/badge/com.superdefaults/clockpp)](https://mcptry.com/servers/com.superdefaults/clockpp)
+[![mcptry](https://mcptry.com/badge/com.superdefaults/clockpp)](https://mcptry.com/servers/com.superdefaults/clockpp) [![M8ven Score](https://m8ven.ai/badge/mcp/ash007osh-clockpp-mcp-xu6kgg?v=45f007caf7924b755b7fad929c53aaa9)](https://m8ven.ai/mcp/ash007osh-clockpp-mcp-xu6kgg?s=readme)
 
 Official Model Context Protocol (MCP) connector, OpenAPI contracts, and AI extension manifests for **Clock++ Smart Alarm** by [SuperDefaults](https://superdefaults.com).
 

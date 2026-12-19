@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "clockpp": {
+      "transport": "streamable-http",
+      "url": "https://clock.superdefaults.com/mcp",
+      "auth": {
+        "type": "oauth2",
+        "scopes": ["alarms:read", "alarms:write"]
+      }
+    }
+  }
+}

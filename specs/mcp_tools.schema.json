@@ -1,13 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Clock++ FastMCP Tool Contracts",
+  "title": "Clock++ MCP Tool Contracts",
   "tools": [
     {
-      "name": "create_alarm",
-      "description": "Schedule a long-term smart alarm or reminder (supports dates weeks, months, or years ahead). Encrypts title and description client-side with AES-256-GCM when CLOCKPP_E2EE_KEY is configured.",
+      "name": "get_current_time",
+      "description": "Get the current UTC date and time from Clock++ to accurately compute relative alarm trigger times.",
       "inputSchema": {
         "type": "object",
-        "required": ["title", "trigger_at", "agent_source"],
+        "properties": {}
+      }
+    },
+    {
+      "name": "create_alarm",
+      "description": "Schedule a reliable phone alarm (minutes, days, months, or years ahead). Encrypts title and description client-side with AES-256-GCM when CLOCKPP_E2EE_KEY is configured.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["title", "trigger_at"],
         "properties": {
           "title": { "type": "string", "minLength": 1 },
           "description": { "type": ["string", "null"] },
@@ -17,13 +25,14 @@
             "enum": ["NONE", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"],
             "default": "NONE"
           },
-          "recurrence_interval": { "type": "integer", "minimum": 1, "default": 1 },
+          "recurrence_interval": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 1 },
           "priority": {
             "type": "string",
             "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
-            "default": "MEDIUM"
+            "default": "CRITICAL"
           },
-          "agent_source": { "type": "string" }
+          "agent_source": { "type": "string", "default": "mcp_agent" },
+          "wearable_lead_seconds": { "type": "integer", "minimum": 0, "maximum": 600, "default": 0 }
         }
       }
     },
@@ -64,7 +73,7 @@
           "description": { "type": ["string", "null"] },
           "trigger_at": { "type": ["string", "null"], "format": "date-time" },
           "recurrence_type": { "type": ["string", "null"], "enum": ["NONE", "DAILY", "WEEKLY", "MONTHLY", "YEARLY", null] },
-          "recurrence_interval": { "type": ["integer", "null"], "minimum": 1 },
+          "recurrence_interval": { "type": ["integer", "null"], "minimum": 1, "maximum": 1000 },
           "priority": { "type": ["string", "null"], "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL", null] },
           "status": { "type": ["string", "null"], "enum": ["SCHEDULED", "RINGING", "SNOOZED", "DISMISSED", null] }
         }
@@ -72,7 +81,7 @@
     },
     {
       "name": "snooze_alarm",
-      "description": "Snooze an active or upcoming alarm by a number of minutes (default 10).",
+      "description": "Snooze an active or upcoming alarm by a number of minutes (1 to 1440, default 10).",
       "inputSchema": {
         "type": "object",
         "required": ["alarm_id"],
@@ -105,11 +114,35 @@
       }
     },
     {
-      "name": "get_current_time",
-      "description": "Get the current UTC date and time from the Clock++ server to accurately schedule relative alarms.",
+      "name": "share_alarm",
+      "description": "Create a Clock++ Together share link and 8-character code for an existing alarm (alarm_id) or a shared countdown timer (duration_seconds between 5 and 86400).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "alarm_id": { "type": ["string", "null"] },
+          "title": { "type": ["string", "null"] },
+          "description": { "type": ["string", "null"] },
+          "duration_seconds": { "type": ["integer", "null"], "minimum": 5, "maximum": 86400 }
+        }
+      }
+    },
+    {
+      "name": "list_shared_alarms",
+      "description": "List Clock++ Together shared alarms and timers along with live participant wake-up status.",
       "inputSchema": {
         "type": "object",
         "properties": {}
+      }
+    },
+    {
+      "name": "join_shared_alarm",
+      "description": "Join a shared Clock++ Together alarm or timer by its 8-character share code.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["share_code"],
+        "properties": {
+          "share_code": { "type": "string", "minLength": 1 }
+        }
       }
     }
   ]

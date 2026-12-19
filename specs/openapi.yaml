@@ -7,8 +7,8 @@ info:
     smart alarms, Google Sign-In OIDC auth, scoped agent OAuth tokens, and
     client-side AES-256-GCM E2EE alarm synchronization.
 servers:
-  - url: https://clock.superdefaults.com
-    description: Clock++ production API
+  - url: http://127.0.0.1:8000
+    description: Local development server
 
 paths:
   /health:
@@ -351,6 +351,68 @@ paths:
           schema: { type: string }
       responses:
         "200": { description: Alarm dismissed or advanced }
+
+  /api/v1/together:
+    post:
+      summary: Share an existing alarm or create a shared countdown timer ("Together")
+      security:
+        - BearerAuth: []
+      responses:
+        "201": { description: Shared session created with share code and URL }
+    get:
+      summary: List Together shared alarms and timers for the authenticated user
+      security:
+        - BearerAuth: []
+      responses:
+        "200": { description: List of shared sessions with participant wake-up statuses }
+
+  /api/v1/together/{code}:
+    get:
+      summary: Public metadata and live participant wake-up status for a Together share code
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Public shared session snapshot }
+    delete:
+      summary: Owner stops sharing or participant leaves shared session
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: Removed from shared session }
+
+  /api/v1/together/{code}/join:
+    post:
+      summary: Join a Together shared alarm/timer and arm it on caller's devices
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Joined shared session }
+
+  /api/v1/together/{code}/status:
+    post:
+      summary: Update caller's wake-up status (SCHEDULED, RINGING, SNOOZED, AWAKE)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Updated shared session }
 
 components:
   securitySchemes:

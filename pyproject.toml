@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clockpp-mcp"
+version = "1.0.2"
+description = "Open-source MCP server, client-side AES-256-GCM E2EE toolkit, and interactive MCP Apps UI for Clock++ Smart Alarm."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Ashootosh Sharma", email = "support@superdefaults.com" },
+]
+keywords = ["mcp", "model-context-protocol", "alarms", "reminders", "e2ee", "claude", "chatgpt", "gemini"]
+dependencies = [
+    "mcp>=2.0.0",
+    "httpx>=0.27.2",
+    "pydantic>=2.9.0",
+    "cryptography>=43.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "jsonschema>=4.23.0",
+    "pyyaml>=6.0.2",
+]
+
+[project.urls]
+Homepage = "https://clock.superdefaults.com"
+Documentation = "https://clock.superdefaults.com/docs/connectors"
+Repository = "https://github.com/ash007osh/clockpp-mcp"
+
+[project.scripts]
+clockpp-mcp = "clockpp_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src"]

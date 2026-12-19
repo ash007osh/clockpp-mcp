@@ -1,0 +1,13 @@
+{
+  "name": "clockpp",
+  "display_name": "Clock++ Smart Alarm",
+  "version": "1.0.0",
+  "description": "Schedule reliable phone alarms days, months, or years ahead from ChatGPT with interactive Chronos Glass alarm cards synced directly to your Android or iOS phone.",
+  "homepage_url": "https://clock.superdefaults.com",
+  "documentation_url": "https://clock.superdefaults.com/docs/connectors",
+  "privacy_policy_url": "https://clock.superdefaults.com/privacy",
+  "terms_of_service_url": "https://clock.superdefaults.com/terms",
+  "support_email": "support@superdefaults.com",
+  "icon_url": "https://clock.superdefaults.com/icon.png",
+  "mcp_config": "mcp.json"
+}

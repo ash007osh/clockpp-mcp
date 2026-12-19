@@ -89,6 +89,13 @@
         },
         "e2ee": {
           "$ref": "#/$defs/E2EEMetadata"
+        },
+        "wearable_lead_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600,
+          "default": 0,
+          "description": "Optional silent wearable-first vibration lead window (seconds) before phone audio escalates."
         }
       }
     },
@@ -120,6 +127,11 @@
         },
         "e2ee": {
           "$ref": "#/$defs/E2EEMetadata"
+        },
+        "wearable_lead_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
         }
       }
     },
@@ -164,6 +176,7 @@
         "agent_source": { "type": "string" },
         "status": { "$ref": "#/$defs/AlarmStatus" },
         "e2ee": { "$ref": "#/$defs/E2EEMetadata" },
+        "wearable_lead_seconds": { "type": "integer", "minimum": 0, "maximum": 600 },
         "created_at": { "type": "string", "format": "date-time" },
         "updated_at": { "type": "string", "format": "date-time" }
       }

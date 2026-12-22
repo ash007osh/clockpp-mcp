@@ -1,6 +1,6 @@
 # Clock++ MCP Server & Connector (`com.superdefaults/clockpp`)
 
-[![mcptry](https://mcptry.com/badge/com.superdefaults/clockpp)](https://mcptry.com/servers/com.superdefaults/clockpp) [![M8ven Score](https://m8ven.ai/badge/mcp/ash007osh-clockpp-mcp-xu6kgg?v=45f007caf7924b755b7fad929c53aaa9)](https://m8ven.ai/mcp/ash007osh-clockpp-mcp-xu6kgg?s=readme)
+[![mcptry](https://mcptry.com/badge/com.superdefaults/clockpp)](https://mcptry.com/servers/com.superdefaults/clockpp) [![M8ven Score](https://m8ven.ai/badge/mcp/ash007osh/clockpp-mcp)](https://m8ven.ai/mcp/ash007osh/clockpp-mcp?s=readme)
 
 Open-source **Model Context Protocol (MCP) server**, **client-side AES-256-GCM E2EE toolkit**, **interactive MCP Apps Alarm Card UI (`ui://clockpp/alarms`)**, and OpenAPI / connector contracts for **Clock++ Smart Alarm** by [SuperDefaults](https://superdefaults.com).
 
